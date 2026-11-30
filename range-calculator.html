@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>E-bike range calculator: real-world range for every Kingbull | eBike Detour</title>
-  <meta name="description" content="Estimate how far a Kingbull e-bike really goes for your weight, terrain, assist level, speed setting and temperature, compared with the rated range.">
+  <title>E-bike battery range calculator: any e-bike, plus every Kingbull | eBike Detour</title>
+  <meta name="description" content="Free e-bike battery range calculator: enter your battery's volts and amp-hours (or watt-hours), your weight, terrain, assist and the weather to estimate real-world miles. Every Kingbull built in.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="eBike Detour">
-  <meta property="og:title" content="E-bike range calculator: real-world range for every Kingbull | eBike Detour">
-  <meta property="og:description" content="Estimate how far a Kingbull e-bike really goes for your weight, terrain, assist level, speed setting and temperature, compared with the rated range.">
+  <meta property="og:title" content="E-bike battery range calculator: any e-bike, plus every Kingbull | eBike Detour">
+  <meta property="og:description" content="Free e-bike battery range calculator: enter your battery's volts and amp-hours (or watt-hours), your weight, terrain, assist and the weather to estimate real-world miles. Every Kingbull built in.">
   <meta property="og:image" content="https://www.ebikedetour.com/images/kingbull-ranger-vintage-off-road-electric-bike.jpg">
   <meta name="theme-color" content="#1f3d2f">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -42,8 +42,8 @@
   <section class="hero slim" id="hero">
     <div class="wrap">
       <p class="eyebrow">Range calculator</p>
-      <h1>How far will it really go?</h1>
-      <p class="lead">Kingbull's range numbers are for ideal conditions. Put in your weight, terrain, assist level and the weather to get an everyday estimate.</p>
+      <h1>E-bike battery range calculator</h1>
+      <p class="lead">How far will it really go? Works for any e-bike: enter your own battery (volts × amp-hours) or pick a Kingbull, then your weight, terrain, assist level and the weather. Rated ranges are for ideal conditions; this gives an everyday estimate.</p>
       <p class="fine">We earn a commission if you buy through our links. It doesn't change the price you pay.</p>
 
     </div>
@@ -54,6 +54,8 @@
         <form class="finder-form" id="range-form" onsubmit="return false">
           <label>Bike
             <select name="bike">
+              <option value="custom">My own e-bike (enter the battery)</option>
+              <optgroup label="Kingbull models">
               <option value="hunter-2-0">Hunter 2.0 (720Wh)</option>
               <option value="literider-2-0">Literider 2.0 (720Wh)</option>
               <option value="discover-2-0">Discover 2.0 (720Wh)</option>
@@ -68,8 +70,22 @@
               <option value="ex-titan">EX Titan (960Wh)</option>
               <option value="dual-voyager-2-0">Dual Battery Voyager 2.0 (1,440Wh)</option>
               <option value="expedition">Expedition (1,512Wh)</option>
+              </optgroup>
             </select>
           </label>
+          <div class="custom-bike" id="custom-bike" hidden>
+            <label>Battery voltage (V) <input name="volts" type="number" min="24" max="72" step="1" value="48" inputmode="decimal"></label>
+            <label>Battery amp-hours (Ah) <input name="ah" type="number" min="5" max="60" step="0.5" value="15" inputmode="decimal"></label>
+            <label>Or watt-hours, if you know it (Wh) <input name="whin" type="number" min="100" max="4000" step="10" placeholder="e.g. 720" inputmode="numeric"></label>
+            <label>Bike weight (lb) <input name="bweight" type="number" min="30" max="150" step="1" value="65" inputmode="numeric"></label>
+            <label>Tires
+              <select name="tires">
+                <option value="fat">Fat tires (4" wide)</option>
+                <option value="regular">Regular tires (2-3" wide)</option>
+              </select>
+            </label>
+            <label>Rated range, optional (miles) <input name="rated" type="number" min="5" max="250" step="1" placeholder="from the maker" inputmode="numeric"></label>
+          </div>
           <label>Your weight (lb) <input name="rider" type="number" min="80" max="400" step="5" value="190"></label>
           <label>Cargo (lb) <input name="cargo" type="number" min="0" max="200" step="5" value="10"></label>
           <label>How you ride
@@ -168,15 +184,27 @@
   </section>
   <section class="section" id="rng-how">
     <div class="wrap narrow article">
+      <h2>How to find your battery's watt-hours</h2>
+      <p>Watt-hours (Wh) measure how much energy the battery holds, and they're what decides range. Many batteries are labelled in volts and amp-hours instead. Multiply them:</p>
+      <p><strong>Watt-hours = volts × amp-hours.</strong></p>
+      <ul>
+        <li>36V × 10Ah = 360Wh (a light commuter or folding bike)</li>
+        <li>48V × 15Ah = 720Wh (a common fat-tire e-bike battery)</li>
+        <li>48V × 20Ah = 960Wh</li>
+        <li>52V × 20Ah = 1,040Wh</li>
+      </ul>
+      <p>The numbers are printed on the battery's label or in the bike's manual. Use the nominal voltage (36, 48 or 52V), not the fully charged voltage. Two batteries? Add their watt-hours together.</p>
+
       <h2>How the estimate works</h2>
       <p>Range is battery energy (watt-hours) divided by how much energy each mile takes. We start from typical fat-tire e-bike consumption - about 12 Wh per mile at low assist, 18 at medium, 25 at high and 30 on the throttle - then adjust:</p>
       <ul>
         <li><strong>Total weight</strong> (you, cargo and the bike): every 50 lb above 250 adds about 10%.</li>
         <li><strong>Terrain:</strong> rolling hills +20%, gravel +25%, steep hills +45%, sand or snow +70%.</li>
         <li><strong>Speed:</strong> raising the limit from 20 to 28 mph adds 8-25%, because air resistance climbs steeply with speed.</li>
+        <li><strong>Regular tires</strong> (on your own bike) roll easier than 4" fat tires: about 15% less energy per mile.</li>
         <li><strong>Cold:</strong> lithium batteries deliver less in the cold. We count 90% of the battery as usable in warm weather, down to 60% below freezing.</li>
       </ul>
-      <p>It's an estimate. Wind, tire pressure (Kingbull recommends 20-28 PSI depending on the model), stops and starts and battery age all move it. Plan long rides with a margin, or carry a <a href="battery-charger-fit.html">spare battery</a>.</p>
+      <p>It's an estimate. Wind, tire pressure (Kingbull recommends 20-28 PSI on its fat tires), stops and starts and battery age all move it. Plan long rides with a margin, or carry a <a href="battery-charger-fit.html">spare battery</a>.</p>
     </div>
   </section>
 </main>

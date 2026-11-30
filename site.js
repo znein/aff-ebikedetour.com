@@ -131,17 +131,51 @@
     bikes.forEach(function (b) { byId[b.id] = b; });
     var BASE = { eco: 12, mid: 18, high: 25, throttle: 30 }, FAST = { eco: 1.0, mid: 1.08, high: 1.2, throttle: 1.25 };
     var TERR = { paved: 1.0, rolling: 1.2, gravel: 1.25, hilly: 1.45, sand: 1.7 }, TEMP = { warm: 0.9, cool: 0.8, cold: 0.7, freezing: 0.6 };
-    function calc() {
-      var f = rf.elements, b = byId[f.bike.value];
+    var custom = $("#custom-bike");
+    function ownBike(f) {
+      var wh = +f.whin.value || (+f.volts.value || 0) * (+f.ah.value || 0);
+      return { id: "custom", name: "your bike", wh: Math.max(0, wh), weight: +f.bweight.value || 65, range: +f.rated.value || 0 };
+    }
+    function miles(b, f, tireFactor) {
       var wf = Math.max(0.8, 1 + ((+f.rider.value || 0) + (+f.cargo.value || 0) + b.weight - 250) / 500);
-      var whpm = BASE[f.assist.value] * (f.fast.checked ? FAST[f.assist.value] : 1) * wf * TERR[f.terrain.value];
-      var mi = b.wh * TEMP[f.temp.value] / whpm;
+      var whpm = BASE[f.assist.value] * (f.fast.checked ? FAST[f.assist.value] : 1) * wf * TERR[f.terrain.value] * tireFactor;
+      return { mi: b.wh * TEMP[f.temp.value] / whpm, whpm: whpm };
+    }
+    function calc() {
+      var f = rf.elements, own = f.bike.value === "custom";
+      if (custom) custom.hidden = !own;
+      var b = own ? ownBike(f) : byId[f.bike.value];
+      var r = miles(b, f, own && f.tires.value === "regular" ? 0.85 : 1), mi = r.mi;
+      var link = $("#calc-link");
+      if (!b.wh) {
+        $("#calc-num").textContent = "–";
+        $("#calc-sub").textContent = "Enter the battery's volts and amp-hours, or its watt-hours.";
+        $("#calc-bar").style.width = "0%"; $("#calc-note").textContent = ""; link.hidden = true;
+        return;
+      }
       $("#calc-num").textContent = Math.round(mi * 0.85) + "–" + Math.round(mi * 1.15) + " miles";
-      $("#calc-sub").textContent = "about " + Math.round(whpm) + " Wh per mile from a " + b.wh.toLocaleString() + "Wh battery";
+      $("#calc-sub").textContent = "about " + Math.round(r.whpm) + " Wh per mile from a " + Math.round(b.wh).toLocaleString() + "Wh battery";
+      link.hidden = false;
+      if (own) {
+        // Suggest the next Kingbull up in battery size, on the same ride (none if theirs is bigger than every Kingbull).
+        var up = bikes.slice().sort(function (a, c) { return a.wh - c.wh || c.range - a.range; })
+          .filter(function (k) { return k.wh > b.wh; })[0];
+        var km = up ? miles(up, f, 1).mi : 0, raw = b.range ? mi / b.range * 100 : mi / Math.max(mi, km) * 100;
+        $("#calc-bar").style.width = Math.min(100, Math.round(raw)) + "%";
+        var rated = !b.range ? "" : raw >= 100 ? "That's at or above its " + b.range + "-mile rating. " : "That's about " + Math.round(raw) + "% of its " + b.range + "-mile rating. ";
+        if (up) {
+          $("#calc-note").textContent = rated + "On the same ride, a " + up.name + " (" + up.wh.toLocaleString() + "Wh) would go about " + Math.round(km * 0.85) + "–" + Math.round(km * 1.15) + " miles.";
+          link.href = "kingbull-" + up.id + ".html"; link.textContent = "See the " + up.name.replace("Kingbull ", "") + " →";
+        } else {
+          $("#calc-note").textContent = rated + "That's a bigger battery than any Kingbull.";
+          link.href = "compare.html"; link.textContent = "Compare every Kingbull →";
+        }
+        return;
+      }
       var pct = Math.min(100, Math.round(mi / b.range * 100));
       $("#calc-bar").style.width = pct + "%";
       $("#calc-note").textContent = "That's about " + pct + "% of Kingbull's " + b.range + "-mile ideal-conditions rating.";
-      var link = $("#calc-link"); link.href = "kingbull-" + b.id + ".html"; link.textContent = "See the " + b.name.replace("Kingbull ", "") + " →";
+      link.href = "kingbull-" + b.id + ".html"; link.textContent = "See the " + b.name.replace("Kingbull ", "") + " →";
     }
     rf.addEventListener("input", calc); rf.addEventListener("change", calc);
     calc();
